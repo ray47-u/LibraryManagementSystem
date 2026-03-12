@@ -1,0 +1,53 @@
+﻿@model LibraryManagementSystem.Models.Book
+
+@{
+    ViewData["Title"] = "Book Details";
+}
+
+<h1>Book Details</h1>
+
+<div class="card p-3 mb-4">
+    <h3>@Model.Title</h3>
+    <p><strong>ISBN:</strong> @Model.ISBN</p>
+    <p><strong>Publication Year:</strong> @Model.PublicationYear</p>
+    <p><strong>Author:</strong> @Model.Author?.FirstName @Model.Author?.LastName</p>
+    <p><strong>Copies:</strong> @Model.AvailableCopies / @Model.TotalCopies</p>
+
+    <p>
+        <a asp-action="Borrow" asp-route-bookId="@Model.Id" class="btn btn-warning">Borrow This Book</a>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </p>
+</div>
+
+<h3>Borrow Records</h3>
+
+@if (Model.BorrowRecords != null && Model.BorrowRecords.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Borrow Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in Model.BorrowRecords.OrderByDescending(r => r.BorrowDate))
+            {
+                <tr>
+                    <td>@record.StudentName</td>
+                    <td>@record.BorrowDate.ToString("yyyy-MM-dd")</td>
+                    <td>@record.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @(record.ReturnDate.HasValue? record.ReturnDate.Value.ToString("yyyy-MM-dd") : "Not returned")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No borrow records found for this book.</p>
+}
